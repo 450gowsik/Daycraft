@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, HashRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -31,6 +31,9 @@ const getGoogleClientId = () => {
 }
 
 const GOOGLE_CLIENT_ID = getGoogleClientId()
+
+// GitHub Pages has no SPA rewrite support. Use hash routes for its project build.
+const Router = import.meta.env.BASE_URL === '/Daycraft/' ? HashRouter : BrowserRouter
 
 // Error boundary for catching render errors
 class ErrorBoundary extends React.Component {
@@ -66,7 +69,7 @@ try {
         <React.StrictMode>
             <ErrorBoundary>
                 <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                    <BrowserRouter>
+                    <Router>
                         <LanguageProvider>
                             <ToastProvider>
                                 <AuthProvider>
@@ -80,7 +83,7 @@ try {
                                 </AuthProvider>
                             </ToastProvider>
                         </LanguageProvider>
-                    </BrowserRouter>
+                    </Router>
                 </GoogleOAuthProvider>
             </ErrorBoundary>
         </React.StrictMode>,
@@ -90,4 +93,3 @@ try {
     console.error('Fatal error during React initialization:', error)
     document.getElementById('root').innerHTML = '<div style="color: red; padding: 20px;"><h1>App Failed to Load</h1><pre>' + error.toString() + '</pre></div>'
 }
-
