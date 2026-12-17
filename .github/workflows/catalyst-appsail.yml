@@ -31,9 +31,9 @@ jobs:
           cp -a ../frontend/dist/. public/
           zip -qr "$RUNNER_TEMP/daycraft-appsail.zip" package.json package-lock.json catalyst-server.js src node_modules public
           unzip -tq "$RUNNER_TEMP/daycraft-appsail.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: daycraft-appsail-build
+          archive: false
           path: ${{ runner.temp }}/daycraft-appsail.zip
           retention-days: 7
           if-no-files-found: error
