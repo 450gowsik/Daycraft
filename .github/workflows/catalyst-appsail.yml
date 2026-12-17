@@ -1,0 +1,39 @@
+name: Build DayCraft AppSail ZIP
+on:
+  push:
+    branches: [catalyst-backend]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build same-origin frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: /api
+        run: |
+          npm ci
+          npm run build
+      - name: Install backend and build deployment ZIP
+        working-directory: backend
+        run: |
+          npm ci --omit=dev
+          node --check catalyst-server.js
+          find src -name '*.js' -print0 | xargs -0 -n 1 node --check
+          rm -rf public
+          mkdir -p public
+          cp -a ../frontend/dist/. public/
+          zip -qr "$RUNNER_TEMP/daycraft-appsail.zip" package.json package-lock.json catalyst-server.js src node_modules public
+          unzip -tq "$RUNNER_TEMP/daycraft-appsail.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daycraft-appsail-build
+          path: ${{ runner.temp }}/daycraft-appsail.zip
+          retention-days: 7
+          if-no-files-found: error
