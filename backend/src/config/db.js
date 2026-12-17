@@ -27,7 +27,7 @@ const connectDB = async () => {
         connectionPromise = mongoose.connect(
             process.env.MONGODB_URI || 'mongodb://localhost:27017/daycraft',
             {
-                serverSelectionTimeoutMS: 1500
+                serverSelectionTimeoutMS: process.env.NODE_ENV === 'production' ? 15000 : 1500
             }
         )
 
